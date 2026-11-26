@@ -35,20 +35,38 @@ through LG's Developer Mode: see [Using it without root](docs/DEVELOPER-MODE.md)
 - **Its own name and look.** The app id stays `org.webosbrew.hbchannel`,
   because rooting tools and the boot hooks look for it.
 
-### Installing on a rooted TV
+### Replacing the upstream Homebrew Channel
 
-Rooting usually installs the upstream Homebrew Channel. Replace it with this
-one over SSH:
+Rooting tools install the upstream Homebrew Channel. Because Debloat-TV
+Channel keeps the same app id, installing it over the top replaces it cleanly.
+After rooting, with SSH or telnet open to the TV:
+
+1. Install Debloat-TV Channel. The script downloads this repository's latest
+   release, checks its sha256 and installs it in place of the upstream one:
+
+    ```sh
+    curl -L https://raw.githubusercontent.com/Edocsil90/Debloat-TV-Channel/main/tools/install.sh | sh -
+    ```
+
+2. Open **Debloat-TV Channel** on the TV once. It replaces the upstream
+   startup script with its own, which switches telnet off and SSH on.
+3. Restart the TV.
+4. Add your SSH key to `/home/root/.ssh/authorized_keys` and restart again, so
+   SSH stops accepting the default password `alpine`.
+
+To check it worked, the app's title reads "Debloat-TV Channel", and
+`telnet <tv-ip>` is refused while `ssh root@<tv-ip>` answers.
+
+If the app says the startup script "has been manually modified", copy it by
+hand and restart:
 
 ```sh
-curl -L https://raw.githubusercontent.com/Edocsil90/Debloat-TV-Channel/main/tools/install.sh | sh -
 cp /media/developer/apps/usr/palm/services/org.webosbrew.hbchannel.service/startup.sh /var/lib/webosbrew/startup.sh
-reboot
 ```
 
 > [!IMPORTANT]
-> The channel's own catalog is read from this repository, so it works only
-> while the repository is **public**.
+> The install script and the channel's own catalog are read from this
+> repository, so they work only once it is **public** and has a release.
 
 > [!NOTE]
 > The bundled SSH server (Dropbear 2022.83) is affected by the Terrapin
@@ -77,6 +95,25 @@ Diferenças em relação ao Homebrew Channel:
 - o telnet sem password vem desligado e o SSH ligado; adiciona a tua chave SSH
   e reinicia;
 - nome e aspeto próprios, com o mesmo ID interno, para continuar compatível.
+
+**Substituir o Homebrew original:** as ferramentas de root instalam o Homebrew
+Channel original. Como o ID é o mesmo, o Debloat-TV Channel instala-se por
+cima e substitui-o. Depois do root, por SSH ou telnet:
+
+1. Instala o Debloat-TV Channel:
+
+    ```sh
+    curl -L https://raw.githubusercontent.com/Edocsil90/Debloat-TV-Channel/main/tools/install.sh | sh -
+    ```
+
+2. Abre o **Debloat-TV Channel** na TV uma vez. Ele troca o script de
+   arranque pelo seu, que desliga o telnet e liga o SSH.
+3. Reinicia a TV.
+4. Adiciona a tua chave SSH a `/home/root/.ssh/authorized_keys` e reinicia de
+   novo, para o SSH deixar de aceitar a password `alpine`.
+
+Se a app disser que o script de arranque "has been manually modified",
+copia-o à mão com o comando `cp` da secção em inglês e reinicia.
 
 As atualizações vêm do catálogo próprio deste repositório (só funciona com o
 repositório público). O Homebrew Channel original fica escondido dos outros

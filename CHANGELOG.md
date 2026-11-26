@@ -19,6 +19,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   so updates come from this repository's releases. The same app id in other
   catalogs is hidden.
 - `docs/DEVELOPER-MODE.md`: using the channel without root.
+- README steps for replacing the upstream Homebrew Channel after rooting.
+
+### Fixed
+- Replacing upstream Homebrew Channel 0.8.0 with this build now also replaces
+  its startup script, so the secure telnet and SSH defaults apply.
 
 ### Changed
 - Shown as "Debloat-TV Channel", with its own icons and splash. The app id
