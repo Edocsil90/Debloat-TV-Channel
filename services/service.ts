@@ -330,7 +330,7 @@ async function removePackage(packageId: string, service: Service): Promise<void>
 function registerActivity(service: Service): Promise<Record<string, any>> {
   const activity = {
     name: autostartActivityName,
-    description: 'Start Homebrew Channel service on boot',
+    description: 'Start Debloat-TV Channel service on boot',
     type: {
       foreground: true,
       persist: true,

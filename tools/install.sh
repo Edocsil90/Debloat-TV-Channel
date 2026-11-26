@@ -3,7 +3,7 @@
 set -e
 
 (
-MANIFEST_URL="${MANIFEST_URL:-https://github.com/webosbrew/webos-homebrew-channel/releases/latest/download/org.webosbrew.hbchannel.manifest.json}"
+MANIFEST_URL="${MANIFEST_URL:-https://github.com/Edocsil90/Debloat-TV-Channel/releases/latest/download/org.webosbrew.hbchannel.manifest.json}"
 export MANIFEST_URL
 
 echo "[ ] Downloading manifest..."
@@ -46,7 +46,7 @@ esac
 
 echo
 echo "[*]"
-echo "[*] Homebrew Channel Installed!"
+echo "[*] Debloat-TV Channel Installed!"
 echo "[*]"
 echo
 )

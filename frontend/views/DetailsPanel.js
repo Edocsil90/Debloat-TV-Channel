@@ -369,7 +369,7 @@ module.exports = kind({
     console.info('install error:', msg);
     var errorMessage = 'An error occured during ' + operation + ': ' + msg.errorText;
     if (msg.errorText.indexOf('luna-send-pub') != -1 && msg.errorText.indexOf('ECONNREFUSED') != -1) {
-      errorMessage += '<br /><br />If you just updated Homebrew Channel app you may need to perform a reboot.';
+      errorMessage += '<br /><br />If you just updated the Debloat-TV Channel app you may need to perform a reboot.';
     }
     this.$.errorPopup.setContent(DOMPurify.sanitize(errorMessage));
     this.$.errorPopup.show();

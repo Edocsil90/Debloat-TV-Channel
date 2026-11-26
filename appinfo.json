@@ -1,13 +1,13 @@
 {
     "id": "org.webosbrew.hbchannel",
     "version": "0.8.0",
-    "vendor": "webosbrew.org",
-    "title": "Homebrew Channel",
+    "vendor": "Edocsil90",
+    "title": "Debloat-TV Channel",
     "icon": "assets/icon80.png",
     "largeIcon": "assets/icon130.png",
     "splashBackground": "assets/splash.png",
     "main": "index.html",
-    "iconColor": "#cf0652",
+    "iconColor": "#0c1a2b",
     "type": "web",
-    "appDescription": "webOS Homebrew installer"
+    "appDescription": "Homebrew app installer for Debloat-TV"
 }

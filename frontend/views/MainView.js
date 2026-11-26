@@ -25,7 +25,7 @@ module.exports = kind({
   ],
   create: function () {
     this.inherited(arguments);
-    document.title = 'Homebrew Channel';
+    document.title = 'Debloat-TV Channel';
 
     try {
       if (window.PalmSystem) {

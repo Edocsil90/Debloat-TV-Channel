@@ -88,8 +88,8 @@ var AppListItem = kind({
 module.exports = kind({
   name: 'BrowserPanel',
   kind: Panel,
-  title: 'Homebrew Channel',
-  titleBelow: 'webosbrew.org',
+  title: 'Debloat-TV Channel',
+  titleBelow: 'Apps from the webosbrew.org catalog',
   headerType: 'medium',
   headerComponents: [
     {kind: IconButton, icon: 'rollbackward', ontap: 'refresh'},

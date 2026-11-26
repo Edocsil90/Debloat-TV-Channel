@@ -1,6 +1,6 @@
 {
     "id": "org.webosbrew.hbchannel.service",
-    "description": "Homebrew Channel Service",
+    "description": "Debloat-TV Channel Service",
     "services": [
         {
             "name": "org.webosbrew.hbchannel.service"
