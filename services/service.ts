@@ -17,6 +17,7 @@ import { fetchWrapper } from './fetch-wrapper';
 import rootAppInfo from '../appinfo.json';
 import serviceInfo from './services.json';
 import { makeError, makeSuccess } from './protocol';
+import { callerIds, isAllowedCaller, isOwnService, readAllowedCallers, refusalText } from './caller-policy';
 import ServiceRemote from './webos-service-remote';
 import FakeActivityManager from './fake-activity-manager';
 
@@ -400,10 +401,55 @@ function tryRespond<T extends Record<string, any>>(runner: (message: Message) =>
   };
 }
 
+/*
+ * Methods that act as root on the caller's behalf, answered only for callers
+ * caller-policy.ts allows. elevateService also answers an app elevating its
+ * own service.
+ */
+const PRIVILEGED_METHODS: Record<string, { ownServiceOk?: boolean }> = {
+  install: {},
+  uninstall: {},
+  setConfiguration: {},
+  reboot: {},
+  updateStartupScript: {},
+  exec: {},
+  spawn: {},
+  elevateService: { ownServiceOk: true },
+};
+
+function guardPrivileged(name: string, handler: (message: Message) => void): (message: Message) => void {
+  const rule = PRIVILEGED_METHODS[name];
+  if (!rule) return handler;
+  return (message: Message): void => {
+    const ids = callerIds((message as unknown as { ls2Message?: unknown }).ls2Message);
+    const payload = message.payload as Record<string, unknown>;
+    const allowed =
+      isAllowedCaller(ids, homebrewChannelPackageId, readAllowedCallers()) ||
+      (rule.ownServiceOk === true && typeof payload['id'] === 'string' && isOwnService(ids, payload['id']));
+    if (!allowed) {
+      console.warn(`refused ${name} from ${ids.join(', ') || 'an unidentified caller'}`);
+      message.respond(makeError(refusalText(ids)));
+      message.cancel({});
+      return;
+    }
+    handler(message);
+  };
+}
+
 function runService(): void {
   const fakeAM = new FakeActivityManager();
   const service = new Service(serviceInfo.id, fakeAM.cast());
   const serviceRemote = new ServiceRemote();
+
+  // Every registration passes through guardPrivileged, so a privileged method
+  // cannot be registered without its caller check.
+  const registerUnguarded = service.register.bind(service) as (
+    name: string,
+    handler: (message: Message) => void,
+    cancelHandler?: (message: Message) => void,
+  ) => void;
+  (service as unknown as { register: typeof registerUnguarded }).register = (name, handler, cancelHandler) =>
+    registerUnguarded(name, guardPrivileged(name, handler), cancelHandler);
 
   // legacy webOS (pre-ACG) used two luna buses: private and public.
   // by default, public handle is used for outbound calls.

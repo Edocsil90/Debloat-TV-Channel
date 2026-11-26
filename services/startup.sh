@@ -75,6 +75,15 @@ else
         echo '::1 snu.lge.com su-dev.lge.com su.lge.com su-ssl.lge.com' >> /etc/hosts
     fi
 
+    # Secure defaults, once: the root telnet server has no password and
+    # answers the whole network, so it starts off and SSH starts on. Both can
+    # be switched back in the app's settings, which then decide.
+    if [[ ! -e /var/luna/preferences/webosbrew_secure_defaults ]]; then
+        touch /var/luna/preferences/webosbrew_telnet_disabled
+        touch /var/luna/preferences/webosbrew_sshd_enabled
+        touch /var/luna/preferences/webosbrew_secure_defaults
+    fi
+
     # Start root telnet server
     if [[ ! -e /var/luna/preferences/webosbrew_telnet_disabled ]]; then
         "${SERVICE_DIR}/bin/telnetd" -l /bin/sh 200>&-
