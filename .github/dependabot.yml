@@ -1,0 +1,16 @@
+# Proposes updates as pull requests. The app's own dependencies are checked
+# weekly, as DOMPurify sanitises catalog descriptions shown in an app that may
+# call the root service; build tooling is left alone to keep the noise down.
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    allow:
+      - dependency-type: production
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: monthly

@@ -17,7 +17,7 @@ import { fetchWrapper } from './fetch-wrapper';
 import rootAppInfo from '../appinfo.json';
 import serviceInfo from './services.json';
 import { makeError, makeSuccess } from './protocol';
-import { callerIds, isAllowedCaller, isOwnService, readAllowedCallers, refusalText } from './caller-policy';
+import { callerIds, isAllowedCaller, isOwnService, isValidPackageId, readAllowedCallers, refusalText } from './caller-policy';
 import ServiceRemote from './webos-service-remote';
 import FakeActivityManager from './fake-activity-manager';
 
@@ -940,6 +940,7 @@ function runService(): void {
 
       const payload = message.payload as ElevateServicePayload;
 
+      if (!isValidPackageId(payload.id)) throw new Error('"id" is not a valid service id');
       const status = await elevateService(payload.id);
 
       if (!status) {

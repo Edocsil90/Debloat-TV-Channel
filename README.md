@@ -69,10 +69,16 @@ cp /media/developer/apps/usr/palm/services/org.webosbrew.hbchannel.service/start
 > repository, so they work only once it is **public** and has a release.
 
 > [!NOTE]
-> The bundled SSH server (Dropbear 2022.83) is affected by the Terrapin
-> attack (CVE-2023-48795), which needs someone able to intercept your network
-> traffic. Rebuilding the binaries with Dropbear 2024.84 or later fixes it;
-> until then use SSH only on a network you trust.
+> Two bundled tools are out of date until the binaries are rebuilt (the
+> "Build Binaries" workflow, with newer versions in `tools/build-binaries.sh`):
+> - the SSH server, Dropbear 2022.83, is affected by the Terrapin attack
+>   (CVE-2023-48795), which needs someone able to intercept your network
+>   traffic; Dropbear 2024.84 or later fixes it;
+> - rsync 3.2.7 is affected by the January 2025 rsync flaws (fixed in 3.4.0).
+>   The worst of them needs an rsync daemon, which the channel never starts;
+>   rsync here runs only over an authenticated SSH login.
+>
+> Until then, use SSH only on a network you trust.
 
 > [!WARNING]
 > **Status: early.** These changes have not yet been tried on a real TV.

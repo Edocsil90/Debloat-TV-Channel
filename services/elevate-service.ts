@@ -174,6 +174,13 @@ type Manifest = {
 function main(argv: string[]) {
   let [serviceName = 'org.webosbrew.hbchannel.service', appName = serviceName.split('.').slice(0, -1).join('.')] = argv;
 
+  // The names become file paths under luna's directories below.
+  const validId = /^[A-Za-z0-9+-]+(\.[A-Za-z0-9+-]+)*$/;
+  if (!validId.test(serviceName) || !validId.test(appName)) {
+    console.error(`[!] Not a valid service or app id: ${serviceName} ${appName}`);
+    process.exit(1);
+  }
+
   if (serviceName === 'org.webosbrew.hbchannel') {
     serviceName = 'org.webosbrew.hbchannel.service';
     appName = 'org.webosbrew.hbchannel';

@@ -67,8 +67,18 @@ export function isAllowedCaller(ids: string[], ownAppId: string, allowed: string
   return ids.some((id) => trusted.some((allowedId) => idMatches(id, allowedId)));
 }
 
+/*
+ * A webOS app or service id: letters, digits, dots, plus and minus, not
+ * starting or ending with a dot and with no empty part. elevate-service builds
+ * file paths from it, so "../" in one would write outside luna's directories.
+ */
+export function isValidPackageId(id: unknown): id is string {
+  return typeof id === 'string' && id.length <= 255 && /^[A-Za-z0-9+-]+(\.[A-Za-z0-9+-]+)*$/.test(id);
+}
+
 /** Whether a caller asks to elevate a service of its own app ("<appId>" or "<appId>.<anything>"). */
 export function isOwnService(ids: string[], serviceId: string): boolean {
+  if (!isValidPackageId(serviceId)) return false;
   return ids.some((id) => {
     const appId = id.replace(/-\d+$/, '');
     return appId !== '' && (serviceId === appId || serviceId.indexOf(appId + '.') === 0);

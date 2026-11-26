@@ -14,6 +14,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - On first boot, the passwordless root telnet server is switched off and SSH
   on. Both can be switched back in Settings.
 
+- Service and app ids given to `elevateService` and `elevate-service` must be
+  valid webOS ids, as they become file paths under luna's directories.
+- The release workflow writes only in its release job, pins its third-party
+  release action to a commit, and the build workflow is read-only.
+- Dependabot proposes updates to the app's own dependencies (DOMPurify among
+  them) and to the workflows' actions.
+
 ### Added
 - Its own catalog (`repo/apps.json`), always loaded first, lists the channel
   so updates come from this repository's releases. The same app id in other
