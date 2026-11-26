@@ -16,7 +16,7 @@ fs.writeFileSync(
     type: appinfo.type,
     title: appinfo.title,
     appDescription: appinfo.appDescription,
-    iconUri: 'https://raw.githubusercontent.com/webosbrew/webos-homebrew-channel/main/assets/icon160.png',
+    iconUri: 'https://raw.githubusercontent.com/Edocsil90/Debloat-TV-Channel/main/assets/icon160.png',
     sourceUrl: 'https://github.com/Edocsil90/Debloat-TV-Channel',
     rootRequired: false,
     ipkUrl: ipkfile,

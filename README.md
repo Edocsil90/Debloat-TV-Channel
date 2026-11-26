@@ -16,8 +16,8 @@ and its root service starts what a rooted TV needs at boot: SSH, startup
 hooks (`/var/lib/webosbrew/init.d`, which Debloat-TV uses) and a failsafe mode
 if a boot goes wrong.
 
-It does **not** root the TV. See [webosbrew.org](https://www.webosbrew.org/rooting/)
-for what is possible on your model and firmware.
+It does **not** root the TV. Without root it still works as an app installer
+through LG's Developer Mode: see [Using it without root](docs/DEVELOPER-MODE.md).
 
 ### What is different from Homebrew Channel
 
@@ -28,6 +28,10 @@ for what is possible on your model and firmware.
   switched off and SSH on. Add your SSH key to
   `/home/root/.ssh/authorized_keys` and reboot; until then SSH accepts the
   default password `alpine`.
+- **Its own catalog for its own updates.** The channel lists itself in
+  [`repo/apps.json`](repo/apps.json), so "Update" installs this repository's
+  latest release. Upstream's Homebrew Channel is hidden from the other
+  catalogs, as installing it would replace this build.
 - **Its own name and look.** The app id stays `org.webosbrew.hbchannel`,
   because rooting tools and the boot hooks look for it.
 
@@ -43,9 +47,8 @@ reboot
 ```
 
 > [!IMPORTANT]
-> The app id is shared with upstream, so the webosbrew.org catalog offers
-> upstream's Homebrew Channel as an update. Installing that replaces this
-> hardened version. Update from this repository's releases instead.
+> The channel's own catalog is read from this repository, so it works only
+> while the repository is **public**.
 
 > [!NOTE]
 > The bundled SSH server (Dropbear 2022.83) is affected by the Terrapin
@@ -64,7 +67,8 @@ O Debloat-TV Channel corre numa **TV LG webOS com root**. Instala e atualiza
 apps homebrew do catálogo [webosbrew.org](https://repo.webosbrew.org), e o seu
 serviço root arranca o que uma TV com root precisa no arranque: SSH, scripts
 de arranque (usados pelo Debloat-TV) e um modo de segurança se o arranque
-correr mal. **Não faz root à TV.**
+correr mal. **Não faz root à TV.** Sem root funciona como instalador de apps
+através do Modo de Programador da LG: ver [docs/DEVELOPER-MODE.md](docs/DEVELOPER-MODE.md).
 
 Diferenças em relação ao Homebrew Channel:
 
@@ -74,9 +78,9 @@ Diferenças em relação ao Homebrew Channel:
   e reinicia;
 - nome e aspeto próprios, com o mesmo ID interno, para continuar compatível.
 
-O catálogo webosbrew.org vai oferecer o Homebrew Channel original como
-"atualização": instalá-lo substitui esta versão. Atualiza a partir dos
-releases deste repositório.
+As atualizações vêm do catálogo próprio deste repositório (só funciona com o
+repositório público). O Homebrew Channel original fica escondido dos outros
+catálogos, para não substituir esta versão.
 
 > [!WARNING]
 > **Estado: inicial.** Estas alterações ainda não foram testadas numa TV real.

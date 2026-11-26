@@ -1,5 +1,11 @@
 var repositoryBaseURL = 'https://repo.webosbrew.org/api/apps.json';
 var repositoryNonfreeBaseURL = 'https://repo.webosbrew.org/api/non-free/apps.json';
+// This channel's own catalog. It lists the channel itself, so its updates
+// come from this repository's releases; the same app id in any other catalog
+// (upstream's Homebrew Channel) is hidden, as installing it would replace
+// this build. Always loaded, first.
+var ownRepositoryURL = 'https://raw.githubusercontent.com/Edocsil90/Debloat-TV-Channel/main/repo/apps.json';
+var channelAppId = 'org.webosbrew.hbchannel';
 
 function getConfig() {
   var repositoriesConfig = {
@@ -32,13 +38,14 @@ function getConfig() {
 function getRepositories() {
   try {
     var repositoriesConfig = getConfig();
-    var repos = repositoriesConfig.repositories.map(function (repo) { return repo.url; });
+    var repos = [ownRepositoryURL].concat(repositoriesConfig.repositories.map(function (repo) { return repo.url; })
+      .filter(function (url) { return url !== ownRepositoryURL; }));
     if (!repositoriesConfig.disableDefault) repos.push(repositoryBaseURL);
     if (repositoriesConfig.enableNonfree) repos.push(repositoryNonfreeBaseURL);
     return repos;
   } catch (err) {
     console.warn(err);
-    return [repositoryBaseURL];
+    return [ownRepositoryURL, repositoryBaseURL];
   }
 }
 
@@ -49,6 +56,8 @@ function setConfig(config) {
 
 module.exports = {
   repositoryBaseURL: repositoryBaseURL,
+  ownRepositoryURL: ownRepositoryURL,
+  channelAppId: channelAppId,
 
   getRepositories: getRepositories,
   getConfig: getConfig,
