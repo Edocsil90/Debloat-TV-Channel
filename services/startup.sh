@@ -35,7 +35,7 @@ if [[ -e /var/luna/preferences/webosbrew_failsafe ]]; then
     sleep 15;
     rm -rf /var/luna/preferences/webosbrew_failsafe
     sync -f /var/luna/preferences
-    luna-send -a com.webos.service.secondscreen.gateway -f -n 1 luna://com.webos.notification/createAlert '{"sourceId":"webosbrew","message":"<b>Homebrew Channel</b> - Failsafe mode<br />A crash has occured during previous startup - root-related system customizations have been temporarily disabled.<br /><br /> System should go back to normal after a reboot.<br />Would you like to reboot now?","buttons":[{"label":"Reboot now","onclick":"luna://com.webos.service.sleep/shutdown/machineReboot","params":{"reason":"remoteKey"}},{"label":"Reboot later"}]}'
+    luna-send -a com.webos.service.secondscreen.gateway -f -n 1 luna://com.webos.notification/createAlert '{"sourceId":"webosbrew","message":"<b>Debloat-TV Channel</b> - Failsafe mode<br />A crash has occured during previous startup - root-related system customizations have been temporarily disabled.<br /><br /> System should go back to normal after a reboot.<br />Would you like to reboot now?","buttons":[{"label":"Reboot now","onclick":"luna://com.webos.service.sleep/shutdown/machineReboot","params":{"reason":"remoteKey"}},{"label":"Reboot later"}]}'
 else
     # Set a failsafe flag and sync filesystem to make sure it actually gets
     # tripped...
@@ -73,6 +73,15 @@ else
         echo '# This file is dynamically regenerated on boot by webosbrew startup script' >> /etc/hosts
         echo '127.0.0.1 snu.lge.com su-dev.lge.com su.lge.com su-ssl.lge.com' >> /etc/hosts
         echo '::1 snu.lge.com su-dev.lge.com su.lge.com su-ssl.lge.com' >> /etc/hosts
+    fi
+
+    # Secure defaults, once: the root telnet server has no password and
+    # answers the whole network, so it starts off and SSH starts on. Both can
+    # be switched back in the app's settings, which then decide.
+    if [[ ! -e /var/luna/preferences/webosbrew_secure_defaults ]]; then
+        touch /var/luna/preferences/webosbrew_telnet_disabled
+        touch /var/luna/preferences/webosbrew_sshd_enabled
+        touch /var/luna/preferences/webosbrew_secure_defaults
     fi
 
     # Start root telnet server

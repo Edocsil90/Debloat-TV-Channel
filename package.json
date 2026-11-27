@@ -1,6 +1,6 @@
 {
     "name": "webos-homebrew-channel",
-    "version": "0.8.0",
+    "version": "0.8.1",
     "description": "Manual installation:",
     "main": "frontend/index.js",
     "moduleDir": "frontend",
@@ -40,12 +40,12 @@
     ],
     "repository": {
         "type": "git",
-        "url": "git+https://github.com/webosbrew/webos-homebrew-channel.git"
+        "url": "git+https://github.com/Edocsil90/Debloat-TV-Channel.git"
     },
     "author": "webOSBrew Team",
     "license": "MIT",
     "bugs": {
-        "url": "https://github.com/webosbrew/webos-homebrew-channel/issues"
+        "url": "https://github.com/Edocsil90/Debloat-TV-Channel/issues"
     },
     "devDependencies": {
         "@babel/core": "^7.24.0",
@@ -94,5 +94,5 @@
         "stream.pipeline-shim": "^1.1.0",
         "webos-service": "github:webosose/nodejs-module-webos-service#1dd2c9d6cd21eb5d84f7619432ed6d2784bb56f9"
     },
-    "homepage": "https://github.com/webosbrew/webos-homebrew-channel#readme"
+    "homepage": "https://github.com/Edocsil90/Debloat-TV-Channel#readme"
 }

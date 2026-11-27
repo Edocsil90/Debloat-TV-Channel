@@ -88,8 +88,8 @@ var AppListItem = kind({
 module.exports = kind({
   name: 'BrowserPanel',
   kind: Panel,
-  title: 'Homebrew Channel',
-  titleBelow: 'webosbrew.org',
+  title: 'Debloat-TV Channel',
+  titleBelow: 'Apps from the webosbrew.org catalog',
   headerType: 'medium',
   headerComponents: [
     {kind: IconButton, icon: 'rollbackward', ontap: 'refresh'},
@@ -163,12 +163,15 @@ module.exports = kind({
               parse: function (data) {
                 try {
                   if (data && data.packages) {
-                    data.packages.forEach(function (element) {
+                    var packages = data.packages.filter(function (element) {
+                      return url === ConfigUtils.ownRepositoryURL || element.id !== ConfigUtils.channelAppId;
+                    });
+                    packages.forEach(function (element) {
                       element.uid = element.id + '|' + url;
                       element.repository = url;
-                      element.official = url === ConfigUtils.repositoryBaseURL;
+                      element.official = url === ConfigUtils.repositoryBaseURL || url === ConfigUtils.ownRepositoryURL;
                     });
-                    return data.packages;
+                    return packages;
                   }
                 } catch (err) { console.warn('parsing failed', err, arguments, this); }
 

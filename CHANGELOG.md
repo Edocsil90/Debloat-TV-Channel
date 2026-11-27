@@ -4,6 +4,39 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.1] - Debloat-TV Channel
+### Security
+- Privileged service methods (`exec`, `spawn`, `install`, `uninstall`,
+  `setConfiguration`, `reboot`, `updateStartupScript`, `elevateService`)
+  answer only the channel's own app and the ids listed in
+  `/var/lib/webosbrew/allowed-callers` (`*` restores the old behaviour). An
+  app may still elevate its own service.
+- On first boot, the passwordless root telnet server is switched off and SSH
+  on. Both can be switched back in Settings.
+
+- Service and app ids given to `elevateService` and `elevate-service` must be
+  valid webOS ids, as they become file paths under luna's directories.
+- The release workflow writes only in its release job, pins its third-party
+  release action to a commit, and the build workflow is read-only.
+- Dependabot proposes updates to the app's own dependencies (DOMPurify among
+  them) and to the workflows' actions.
+
+### Added
+- Its own catalog (`repo/apps.json`), always loaded first, lists the channel
+  so updates come from this repository's releases. The same app id in other
+  catalogs is hidden.
+- `docs/DEVELOPER-MODE.md`: using the channel without root.
+- README steps for replacing the upstream Homebrew Channel after rooting.
+
+### Fixed
+- Replacing upstream Homebrew Channel 0.8.0 with this build now also replaces
+  its startup script, so the secure telnet and SSH defaults apply.
+
+### Changed
+- Shown as "Debloat-TV Channel", with its own icons and splash. The app id
+  stays `org.webosbrew.hbchannel`, which rooting tools and the boot hooks
+  expect.
+
 ## [0.8.0]
 ### Added
 - `elevate-service` now grants `lunabus.query` ACG to support webOS 11+

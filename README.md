@@ -1,78 +1,147 @@
-webos-homebrew-channel
-======================
+<p align="center"><img src="assets/icon.svg" width="112" alt="Debloat-TV Channel logo"></p>
 
-![image](https://user-images.githubusercontent.com/13520633/149569503-c9e13f40-ec44-43f0-b330-94a8a26081e5.png)
+<h1 align="center">Debloat-TV Channel</h1>
 
-Features
---------
+<p align="center"><b>The homebrew app installer and root service for <a href="https://github.com/Edocsil90/Debloat-TV">Debloat-TV</a>, security-hardened.</b></p>
 
-* Independent webOS package repository
-    * Homebrew discovery, installation & updates
-* Support for multiple repositories (outside of official
-  [repo.webosbrew.org](https://repo.webosbrew.org)
+<p align="center"><a href="#english">English</a> · <a href="#português">Português</a></p>
 
-* (root) Root execution service that can be easily used by webOS homebrew
-  developers without a need of separate privilege escalation handling (`luna://org.webosbrew.hbchannel.service/exec`)
-* (root) Disable some telemetry
-* (root) Startup user hooks (executable scripts present in `/var/lib/webosbrew/init.d` are run on bootup)
-* (root) Remote access
-    * SSH - public key authenticated (with default `alpine` password until
-      authorized keys are provisioned)
-    * Telnet - unauthenticated, use sparingly
-* (root) Failsafe mode
-    * In case a device crashes on boot only an emergency shell will be exposed
-      via telnet. In order to disable it fix the original crash cause and remove
-      `/var/luna/preferences/webosbrew_failsafe` flag file.
+---
 
-Installation
-------------
+## English
 
-## Updating
-**If you already have Homebrew Channel installed** just launch Homebrew Channel
-and select "Homebrew Channel" on apps browser view. "Update" button should be
-clickable if an update is available for your installation.
+Debloat-TV Channel runs on a **rooted LG webOS TV**. It installs and updates
+homebrew apps from the [webosbrew.org](https://repo.webosbrew.org) catalog,
+and its root service starts what a rooted TV needs at boot: SSH, startup
+hooks (`/var/lib/webosbrew/init.d`, which Debloat-TV uses) and a failsafe mode
+if a boot goes wrong.
 
-If you need to reinstall any app for any reason press "5" button on app details
-screen and "Update" button should change to "Reinstall" (and get enabled if it
-wasn't before)
+It does **not** root the TV. Without root it still works as an app installer
+through LG's Developer Mode: see [Using it without root](docs/DEVELOPER-MODE.md).
 
-## Automated (recommended)
-Latest Homebrew Channel version is automatically installed when rooting a TV
-with most of working exploits. See https://cani.rootmy.tv or https://www.webosbrew.org/rooting/ for compatability.
+### What is different from Homebrew Channel
 
-## Automated
-Execute the following snippet on target TV using SSH or Telnet:
+- **Root commands only for trusted callers.** The service's root methods
+  answer this app and the apps you list in `/var/lib/webosbrew/allowed-callers`,
+  not every app on the TV.
+- **No passwordless root shell on the network.** On first boot, telnet is
+  switched off and SSH on. Add your SSH key to
+  `/home/root/.ssh/authorized_keys` and reboot; until then SSH accepts the
+  default password `alpine`.
+- **Its own catalog for its own updates.** The channel lists itself in
+  [`repo/apps.json`](repo/apps.json), so "Update" installs this repository's
+  latest release. Upstream's Homebrew Channel is hidden from the other
+  catalogs, as installing it would replace this build.
+- **Its own name and look.** The app id stays `org.webosbrew.hbchannel`,
+  because rooting tools and the boot hooks look for it.
+
+### Replacing the upstream Homebrew Channel
+
+Rooting tools install the upstream Homebrew Channel. Because Debloat-TV
+Channel keeps the same app id, installing it over the top replaces it cleanly.
+After rooting, with SSH or telnet open to the TV:
+
+1. Install Debloat-TV Channel. The script downloads this repository's latest
+   release, checks its sha256 and installs it in place of the upstream one:
+
+    ```sh
+    curl -L https://raw.githubusercontent.com/Edocsil90/Debloat-TV-Channel/main/tools/install.sh | sh -
+    ```
+
+2. Open **Debloat-TV Channel** on the TV once. It replaces the upstream
+   startup script with its own, which switches telnet off and SSH on.
+3. Restart the TV.
+4. Add your SSH key to `/home/root/.ssh/authorized_keys` and restart again, so
+   SSH stops accepting the default password `alpine`.
+
+To check it worked, the app's title reads "Debloat-TV Channel", and
+`telnet <tv-ip>` is refused while `ssh root@<tv-ip>` answers.
+
+If the app says the startup script "has been manually modified", copy it by
+hand and restart:
+
 ```sh
-curl -L https://raw.githubusercontent.com/webosbrew/webos-homebrew-channel/main/tools/install.sh | sh -
-
-# Update startup script (assuming running as root)
 cp /media/developer/apps/usr/palm/services/org.webosbrew.hbchannel.service/startup.sh /var/lib/webosbrew/startup.sh
 ```
 
-## Manual
-* Download [latest release
-  `.ipk`](https://github.com/webosbrew/webos-homebrew-channel/releases/)
-* Install it using `ares-install` SDK command or using the following command
-  directly on a TV:
-  ```sh
-  luna-send-pub -i 'luna://com.webos.appInstallService/dev/install' '{"id":"com.ares.defaultName","ipkUrl":"/tmp/path/to/hbchannel.ipk","subscribe":true}'
-  ```
-* (root) Elevate privileges by running:
-  ```sh
-  /media/developer/apps/usr/palm/services/org.webosbrew.hbchannel.service/elevate-service
-  ```
-* (root) Update startup script:
-  ```sh
-  cp /media/developer/apps/usr/palm/services/org.webosbrew.hbchannel.service/startup.sh /var/lib/webosbrew/startup.sh
-  ```
+> [!IMPORTANT]
+> The install script and the channel's own catalog are read from this
+> repository, so they work only once it is **public** and has a release.
+
+> [!NOTE]
+> Two bundled tools are out of date until the binaries are rebuilt (the
+> "Build Binaries" workflow, with newer versions in `tools/build-binaries.sh`):
+> - the SSH server, Dropbear 2022.83, is affected by the Terrapin attack
+>   (CVE-2023-48795), which needs someone able to intercept your network
+>   traffic; Dropbear 2024.84 or later fixes it;
+> - rsync 3.2.7 is affected by the January 2025 rsync flaws (fixed in 3.4.0).
+>   The worst of them needs an rsync daemon, which the channel never starts;
+>   rsync here runs only over an authenticated SSH login.
+>
+> Until then, use SSH only on a network you trust.
+
+> [!WARNING]
+> **Status: early.** These changes have not yet been tried on a real TV.
+
+---
+
+## Português
+
+O Debloat-TV Channel corre numa **TV LG webOS com root**. Instala e atualiza
+apps homebrew do catálogo [webosbrew.org](https://repo.webosbrew.org), e o seu
+serviço root arranca o que uma TV com root precisa no arranque: SSH, scripts
+de arranque (usados pelo Debloat-TV) e um modo de segurança se o arranque
+correr mal. **Não faz root à TV.** Sem root funciona como instalador de apps
+através do Modo de Programador da LG: ver [docs/DEVELOPER-MODE.md](docs/DEVELOPER-MODE.md).
+
+Diferenças em relação ao Homebrew Channel:
+
+- os comandos como root só respondem a esta app e às que listares em
+  `/var/lib/webosbrew/allowed-callers`;
+- o telnet sem password vem desligado e o SSH ligado; adiciona a tua chave SSH
+  e reinicia;
+- nome e aspeto próprios, com o mesmo ID interno, para continuar compatível.
+
+**Substituir o Homebrew original:** as ferramentas de root instalam o Homebrew
+Channel original. Como o ID é o mesmo, o Debloat-TV Channel instala-se por
+cima e substitui-o. Depois do root, por SSH ou telnet:
+
+1. Instala o Debloat-TV Channel:
+
+    ```sh
+    curl -L https://raw.githubusercontent.com/Edocsil90/Debloat-TV-Channel/main/tools/install.sh | sh -
+    ```
+
+2. Abre o **Debloat-TV Channel** na TV uma vez. Ele troca o script de
+   arranque pelo seu, que desliga o telnet e liga o SSH.
+3. Reinicia a TV.
+4. Adiciona a tua chave SSH a `/home/root/.ssh/authorized_keys` e reinicia de
+   novo, para o SSH deixar de aceitar a password `alpine`.
+
+Se a app disser que o script de arranque "has been manually modified",
+copia-o à mão com o comando `cp` da secção em inglês e reinicia.
+
+As atualizações vêm do catálogo próprio deste repositório (só funciona com o
+repositório público). O Homebrew Channel original fica escondido dos outros
+catálogos, para não substituir esta versão.
+
+> [!WARNING]
+> **Estado: inicial.** Estas alterações ainda não foram testadas numa TV real.
+
+---
 
 Interfaces
 ----------
 
 ## Luna service
 
-This application exposes a Luna service that may be used by other homebrew
-applications on Rooted devices:
+This application exposes a Luna service that other homebrew applications on
+rooted devices may use. **In Debloat-TV Channel, `install`, `uninstall`,
+`exec`, `spawn`, `setConfiguration`, `reboot`, `updateStartupScript` and
+`elevateService` answer only this app and the ids listed in
+`/var/lib/webosbrew/allowed-callers`** (one per line; `*` answers everyone, as
+upstream does). An app may still elevate its own service. A refused call's
+error names the caller's id.
 
 ### `luna://org.webosbrew.hbchannel.service/install`
 Download, verify and install an application.
@@ -133,7 +202,7 @@ devmode-only endpoints.
 
 ## Repository management
 
-webOS application (or remote device, via SSAP) may request Homebrew Launcher to
+webOS application (or remote device, via SSAP) may request the channel to
 add an external repository, by launching it with the following launch params:
 
 ```json
@@ -158,7 +227,7 @@ Development
 Some libraries used by this project are submodules of this repository. Use
 following command when cloning:
 ```sh
-git clone --recursive https://github.com/webosbrew/webos-homebrew-channel
+git clone --recursive https://github.com/Edocsil90/Debloat-TV-Channel
 ```
 
 All required development packages are distributed via npm. In order to install
@@ -196,7 +265,7 @@ ares-setup-device -a webos -i "username=prisoner" -i "privatekey=/path/to/downlo
 ```
 
 #### Configuring @webosose/ares-cli with rooted TV
-* Enable sshd in Homebrew Channel app
+* Enable sshd in the Debloat-TV Channel app (on by default)
 * Generate ssh key on developer machine (`ssh-keygen`)
 * Copy the public key (`id_rsa.pub`) to `/home/root/.ssh/authorized_keys` on TV
 * Configure the device using `ares-setup-device` (`-a` may need to be replaced with `-m` if device named `webos` is already configured)
@@ -314,3 +383,10 @@ Before every release following features should be verified:
 * Autostart:
   * On TVs without persistent script boot hook (eg. crashd) Telnet/sshd should
     be accessible (when enabled) *before launching Homebrew Channel itself*.
+
+Credits and licence
+-------------------
+
+Debloat-TV Channel is built on [Homebrew Channel](https://github.com/webosbrew/webos-homebrew-channel)
+by the webOS Brew contributors, used under the MIT licence. Released under the
+[MIT licence](LICENSE).

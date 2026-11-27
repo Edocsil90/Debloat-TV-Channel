@@ -17,6 +17,7 @@ import { fetchWrapper } from './fetch-wrapper';
 import rootAppInfo from '../appinfo.json';
 import serviceInfo from './services.json';
 import { makeError, makeSuccess } from './protocol';
+import { callerIds, isAllowedCaller, isOwnService, isValidPackageId, readAllowedCallers, refusalText } from './caller-policy';
 import ServiceRemote from './webos-service-remote';
 import FakeActivityManager from './fake-activity-manager';
 
@@ -329,7 +330,7 @@ async function removePackage(packageId: string, service: Service): Promise<void>
 function registerActivity(service: Service): Promise<Record<string, any>> {
   const activity = {
     name: autostartActivityName,
-    description: 'Start Homebrew Channel service on boot',
+    description: 'Start Debloat-TV Channel service on boot',
     type: {
       foreground: true,
       persist: true,
@@ -400,10 +401,55 @@ function tryRespond<T extends Record<string, any>>(runner: (message: Message) =>
   };
 }
 
+/*
+ * Methods that act as root on the caller's behalf, answered only for callers
+ * caller-policy.ts allows. elevateService also answers an app elevating its
+ * own service.
+ */
+const PRIVILEGED_METHODS: Record<string, { ownServiceOk?: boolean }> = {
+  install: {},
+  uninstall: {},
+  setConfiguration: {},
+  reboot: {},
+  updateStartupScript: {},
+  exec: {},
+  spawn: {},
+  elevateService: { ownServiceOk: true },
+};
+
+function guardPrivileged(name: string, handler: (message: Message) => void): (message: Message) => void {
+  const rule = PRIVILEGED_METHODS[name];
+  if (!rule) return handler;
+  return (message: Message): void => {
+    const ids = callerIds((message as unknown as { ls2Message?: unknown }).ls2Message);
+    const payload = message.payload as Record<string, unknown>;
+    const allowed =
+      isAllowedCaller(ids, homebrewChannelPackageId, readAllowedCallers()) ||
+      (rule.ownServiceOk === true && typeof payload['id'] === 'string' && isOwnService(ids, payload['id']));
+    if (!allowed) {
+      console.warn(`refused ${name} from ${ids.join(', ') || 'an unidentified caller'}`);
+      message.respond(makeError(refusalText(ids)));
+      message.cancel({});
+      return;
+    }
+    handler(message);
+  };
+}
+
 function runService(): void {
   const fakeAM = new FakeActivityManager();
   const service = new Service(serviceInfo.id, fakeAM.cast());
   const serviceRemote = new ServiceRemote();
+
+  // Every registration passes through guardPrivileged, so a privileged method
+  // cannot be registered without its caller check.
+  const registerUnguarded = service.register.bind(service) as (
+    name: string,
+    handler: (message: Message) => void,
+    cancelHandler?: (message: Message) => void,
+  ) => void;
+  (service as unknown as { register: typeof registerUnguarded }).register = (name, handler, cancelHandler) =>
+    registerUnguarded(name, guardPrivileged(name, handler), cancelHandler);
 
   // legacy webOS (pre-ACG) used two luna buses: private and public.
   // by default, public handle is used for outbound calls.
@@ -643,6 +689,9 @@ function runService(): void {
           'e04a3d61098c6f74d466da6fb457a52fb61a9cc86869059ae32b13bf43cd9d10',
           'c8b5093eca9a78ef70b2742f60ab7b1a04e7c9331359f234bd40a0065238815b',
           '4d9e140a3c1fc9608c6de08df205d6e333e951cff91c64d512081b0b2e1b4b10',
+          // Upstream Homebrew Channel 0.8.0, which rooting tools install, so
+          // replacing it with this build also replaces its startup script.
+          '645a28b658f4c2567dfd052de7b3e99d0a76b662d372a58278c5476f8488bda7',
         ];
 
         // RootMyTV v2
@@ -891,6 +940,7 @@ function runService(): void {
 
       const payload = message.payload as ElevateServicePayload;
 
+      if (!isValidPackageId(payload.id)) throw new Error('"id" is not a valid service id');
       const status = await elevateService(payload.id);
 
       if (!status) {
