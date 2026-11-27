@@ -88,7 +88,7 @@
         "bluebird": "^3.7.2",
         "core-js": "^3.36.0",
         "dompurify": "=3.0.1",
-        "node-fetch": "=2.6.7",
+        "node-fetch": "=3.3.2",
         "progress-stream": "^2.0.0",
         "regenerator-runtime": "^0.14.1",
         "stream.pipeline-shim": "^1.1.0",
