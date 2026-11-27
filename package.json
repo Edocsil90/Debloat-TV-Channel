@@ -8,7 +8,7 @@
         "!win32"
     ],
     "scripts": {
-        "build": "enyo pack",
+        "build": "node tools/build-purify.js && enyo pack",
         "build-service": "webpack",
         "package": "ares-package dist/ -e enyo-ilib",
         "manifest": "tools/gen-manifest.js org.webosbrew.hbchannel.manifest.json",
@@ -17,7 +17,7 @@
         "clean": "rm -rf dist/",
         "lint": "eslint .",
         "build-local": "npm-run-all --serial build-local:**",
-        "build-local:frontend": "enyo pack",
+        "build-local:frontend": "node tools/build-purify.js && enyo pack",
         "build-local:service": "webpack",
         "build-local:package": "ares-package dist/ -e enyo-ilib",
         "build-and-launch": "npm-run-all --serial build-local deploy launch",

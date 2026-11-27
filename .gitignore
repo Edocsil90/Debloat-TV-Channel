@@ -111,3 +111,6 @@ services/bin/doas
 tools/doas/doas
 .enyocache
 dist/
+
+# Written by tools/build-purify.js
+frontend/vendor/
