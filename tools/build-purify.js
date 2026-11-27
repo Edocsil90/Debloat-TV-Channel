@@ -14,7 +14,8 @@ const babel = require('@babel/core');
 const fs = require('fs');
 const path = require('path');
 
-const source = require.resolve('dompurify/dist/purify.cjs.js');
+// The package's "require" export (dist/purify.cjs.js); its exports map hides other paths.
+const source = require.resolve('dompurify');
 const outDir = path.join(__dirname, '..', 'frontend', 'vendor');
 const outFile = path.join(outDir, 'purify.js');
 
@@ -37,7 +38,7 @@ const result = babel.transformFileSync(source, {
   ],
 });
 
-const { version } = JSON.parse(fs.readFileSync(require.resolve('dompurify/package.json'), 'utf8'));
+const { version } = JSON.parse(fs.readFileSync(path.join(path.dirname(source), '..', 'package.json'), 'utf8'));
 fs.mkdirSync(outDir, { recursive: true });
 fs.writeFileSync(outFile, `/* DOMPurify ${version}, transpiled to ES5 by tools/build-purify.js. Do not edit. */\n${result.code}\n`);
 console.log(`[*] Wrote ${path.relative(process.cwd(), outFile)} from DOMPurify ${version}`);
