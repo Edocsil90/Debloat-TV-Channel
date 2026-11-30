@@ -448,8 +448,9 @@ function runService(): void {
     handler: (message: Message) => void,
     cancelHandler?: (message: Message) => void,
   ) => void;
-  (service as unknown as { register: typeof registerUnguarded }).register = (name, handler, cancelHandler) =>
+  (service as unknown as { register: typeof registerUnguarded }).register = (name, handler, cancelHandler) => {
     registerUnguarded(name, guardPrivileged(name, handler), cancelHandler);
+  };
 
   // legacy webOS (pre-ACG) used two luna buses: private and public.
   // by default, public handle is used for outbound calls.

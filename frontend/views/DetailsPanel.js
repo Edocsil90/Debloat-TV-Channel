@@ -20,7 +20,8 @@ var
   LabeledTextItem = require('moonstone/LabeledTextItem'),
   FittableRows = require('layout/FittableRows'),
   FittableColumns = require('layout/FittableColumns'),
-  DOMPurify = require('dompurify/dist/purify.cjs.js'),
+  // Written by tools/build-purify.js (npm run build), as enyo pack reads only ES5.
+  DOMPurify = require('../vendor/purify.js'),
   resolveURL = require('../baseurl').resolveURL;
 
 DOMPurify.addHook('afterSanitizeAttributes', function (node) {
