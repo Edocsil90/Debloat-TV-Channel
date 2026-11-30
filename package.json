@@ -86,8 +86,8 @@
     "dependencies": {
         "@throwaway96/node-load-cert-dir": "github:throwaway96/node-load-cert-dir#b1943cb64ccb5851c6c8885892716638d954b3f6",
         "bluebird": "^3.7.2",
-        "core-js": "^3.36.0",
-        "dompurify": "=3.5.0",
+        "core-js": "^3.51.0",
+        "dompurify": "=3.0.1",
         "node-fetch": "=2.6.7",
         "progress-stream": "^2.0.0",
         "regenerator-runtime": "^0.14.1",
