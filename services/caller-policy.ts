@@ -30,7 +30,7 @@ export function callerIds(ls2Message: unknown): string[] {
     if (typeof getter !== 'function') continue;
     try {
       const id = getter.call(msg);
-      if (typeof id === 'string' && id !== '' && ids.indexOf(id) === -1) ids.push(id);
+      if (typeof id === 'string' && id !== '' && !ids.includes(id)) ids.push(id);
     } catch {
       // A message from the remote adapter has no sender to ask.
     }
@@ -62,7 +62,7 @@ function idMatches(callerId: string, allowedId: string): boolean {
 }
 
 export function isAllowedCaller(ids: string[], ownAppId: string, allowed: string[]): boolean {
-  if (allowed.indexOf('*') !== -1) return true;
+  if (allowed.includes('*')) return true;
   const trusted = [ownAppId].concat(allowed);
   return ids.some((id) => trusted.some((allowedId) => idMatches(id, allowedId)));
 }

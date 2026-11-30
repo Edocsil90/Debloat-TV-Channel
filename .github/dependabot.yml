@@ -9,6 +9,11 @@ updates:
       interval: weekly
     allow:
       - dependency-type: production
+    ignore:
+      # node-fetch 3 is ES modules only, which the service's old node on the
+      # TVs cannot load.
+      - dependency-name: node-fetch
+        update-types: ['version-update:semver-major']
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
     directory: /
