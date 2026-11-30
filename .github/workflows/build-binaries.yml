@@ -18,14 +18,14 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-    - uses: actions/checkout@v4
+    - uses: actions/checkout@v7
 
     - name: Run build-binaries.sh
       run: ${{ github.workspace }}/tools/build-binaries.sh
       shell: bash
 
     - name: Upload binaries as artifacts
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v7
       with:
         name: binaries-${{ github.run_id }}
         path: ${{ env.TARGET_DIR }}
