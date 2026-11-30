@@ -39,7 +39,15 @@ through LG's Developer Mode: see [Using it without root](docs/DEVELOPER-MODE.md)
 
 Rooting tools install the upstream Homebrew Channel. Because Debloat-TV
 Channel keeps the same app id, installing it over the top replaces it cleanly.
-After rooting, with SSH or telnet open to the TV:
+
+First open a root shell on the TV from a computer that can reach it (on
+Windows, Git Bash or PowerShell). The upstream channel starts with telnet on
+and SSH off: switch on **SSH** in its settings and restart the TV, as the
+setting is read at boot, then `ssh root@<tv-ip>`, with the password `alpine`.
+A connection that times out means SSH is still off, or a firewall between the
+computer's network and the TV's drops port 22.
+
+Then, in that shell:
 
 1. Install Debloat-TV Channel. The script downloads this repository's latest
    release, checks its sha256 and installs it in place of the upstream one:
@@ -51,11 +59,18 @@ After rooting, with SSH or telnet open to the TV:
 2. Open **Debloat-TV Channel** on the TV once. It replaces the upstream
    startup script with its own, which switches telnet off and SSH on.
 3. Restart the TV.
-4. Add your SSH key to `/home/root/.ssh/authorized_keys` and restart again, so
-   SSH stops accepting the default password `alpine`.
+4. Add your SSH key and restart again, so SSH stops accepting the default
+   password `alpine`. On the computer, make a key if there is none, and copy
+   it to the TV:
 
-To check it worked, the app's title reads "Debloat-TV Channel", and
-`telnet <tv-ip>` is refused while `ssh root@<tv-ip>` answers.
+    ```sh
+    ssh-keygen -t ed25519
+    cat ~/.ssh/id_ed25519.pub | ssh root@<tv-ip> 'mkdir -p /home/root/.ssh && cat >> /home/root/.ssh/authorized_keys && chmod 700 /home/root/.ssh && chmod 600 /home/root/.ssh/authorized_keys'
+    ```
+
+To check it worked, the app's title reads "Debloat-TV Channel", port 23
+(telnet) is refused, `ssh root@<tv-ip>` logs in without a password, and
+`ssh -o PubkeyAuthentication=no root@<tv-ip>` is refused.
 
 If the app says the startup script "has been manually modified", copy it by
 hand and restart:
@@ -81,7 +96,8 @@ cp /media/developer/apps/usr/palm/services/org.webosbrew.hbchannel.service/start
 > Until then, use SSH only on a network you trust.
 
 > [!WARNING]
-> **Status: early.** These changes have not yet been tried on a real TV.
+> **Status: early.** Tried on an LG G2 (OLED65G26LA, webOS 9.2.1), installed
+> over Homebrew Channel 0.7.3, running Debloat-TV.
 
 ---
 
@@ -104,7 +120,13 @@ Diferenças em relação ao Homebrew Channel:
 
 **Substituir o Homebrew original:** as ferramentas de root instalam o Homebrew
 Channel original. Como o ID é o mesmo, o Debloat-TV Channel instala-se por
-cima e substitui-o. Depois do root, por SSH ou telnet:
+cima e substitui-o.
+
+Primeiro, abre uma shell na TV a partir do computador (no Windows, Git Bash ou
+PowerShell): no Homebrew original liga o **SSH** nas definições, reinicia a TV
+e corre `ssh root@<ip-da-tv>` (password `alpine`). Se der *timed out*, o SSH
+ainda está desligado ou uma firewall entre as redes bloqueia a porta 22.
+Depois, nessa shell:
 
 1. Instala o Debloat-TV Channel:
 
@@ -115,8 +137,9 @@ cima e substitui-o. Depois do root, por SSH ou telnet:
 2. Abre o **Debloat-TV Channel** na TV uma vez. Ele troca o script de
    arranque pelo seu, que desliga o telnet e liga o SSH.
 3. Reinicia a TV.
-4. Adiciona a tua chave SSH a `/home/root/.ssh/authorized_keys` e reinicia de
-   novo, para o SSH deixar de aceitar a password `alpine`.
+4. Adiciona a chave SSH do teu computador (os comandos `ssh-keygen` e `cat …`
+   da secção em inglês) e reinicia de novo, para o SSH deixar de aceitar a
+   password `alpine`.
 
 Se a app disser que o script de arranque "has been manually modified",
 copia-o à mão com o comando `cp` da secção em inglês e reinicia.
@@ -126,7 +149,8 @@ repositório público). O Homebrew Channel original fica escondido dos outros
 catálogos, para não substituir esta versão.
 
 > [!WARNING]
-> **Estado: inicial.** Estas alterações ainda não foram testadas numa TV real.
+> **Estado: inicial.** Testado numa LG G2 (OLED65G26LA, webOS 9.2.1), por cima
+> do Homebrew Channel 0.7.3, com o Debloat-TV.
 
 ---
 
