@@ -22,8 +22,10 @@ through LG's Developer Mode: see [Using it without root](docs/DEVELOPER-MODE.md)
 ### What is different from Homebrew Channel
 
 - **Root commands only for trusted callers.** The service's root methods
-  answer this app and the apps you list in `/var/lib/webosbrew/allowed-callers`,
-  not every app on the TV.
+  answer this app, Debloat-TV, and the apps you list in
+  `/var/lib/webosbrew/allowed-callers`, not every app on the TV.
+- **Debloat-TV in the catalog.** It installs from the channel's own
+  repository, from Debloat-TV's signed releases.
 - **No passwordless root shell on the network.** On first boot, telnet is
   switched off and SSH on. Add your SSH key to
   `/home/root/.ssh/authorized_keys` and reboot; until then SSH accepts the
@@ -112,8 +114,9 @@ através do Modo de Programador da LG: ver [docs/DEVELOPER-MODE.md](docs/DEVELOP
 
 Diferenças em relação ao Homebrew Channel:
 
-- os comandos como root só respondem a esta app e às que listares em
-  `/var/lib/webosbrew/allowed-callers`;
+- os comandos como root só respondem a esta app, ao Debloat-TV e às que
+  listares em `/var/lib/webosbrew/allowed-callers`;
+- o Debloat-TV aparece no catálogo do canal;
 - o telnet sem password vem desligado e o SSH ligado; adiciona a tua chave SSH
   e reinicia;
 - nome e aspeto próprios, com o mesmo ID interno, para continuar compatível.
@@ -162,7 +165,9 @@ Interfaces
 This application exposes a Luna service that other homebrew applications on
 rooted devices may use. **In Debloat-TV Channel, `install`, `uninstall`,
 `exec`, `spawn`, `setConfiguration`, `reboot`, `updateStartupScript` and
-`elevateService` answer only this app and the ids listed in
+`elevateService` answer only this app, Debloat-TV's app
+(`io.github.edocsil90.debloat-tv`, whose launch runs its installer through
+`exec`) and the ids listed in
 `/var/lib/webosbrew/allowed-callers`** (one per line; `*` answers everyone, as
 upstream does). An app may still elevate its own service. A refused call's
 error names the caller's id.

@@ -4,6 +4,16 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.8.2]
+### Added
+- Debloat-TV in the channel's own catalog, from its signed GitHub releases.
+
+### Changed
+- Debloat-TV's app (`io.github.edocsil90.debloat-tv`) may call the
+  privileged methods without being listed in
+  `/var/lib/webosbrew/allowed-callers`: its launch runs its installer through
+  `exec`.
+
 ## [0.8.1] - Debloat-TV Channel
 ### Security
 - Privileged service methods (`exec`, `spawn`, `install`, `uninstall`,

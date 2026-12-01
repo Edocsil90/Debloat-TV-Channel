@@ -1,9 +1,9 @@
 {
     "paging": {
         "page": 1,
-        "count": 1,
+        "count": 2,
         "maxPage": 1,
-        "itemsTotal": 1
+        "itemsTotal": 2
     },
     "packages": [
         {
@@ -14,6 +14,15 @@
             "category": "utility",
             "rootRequired": false,
             "shortDescription": "<p>The homebrew app installer and root service for Debloat-TV, security-hardened. Updates come from github.com/Edocsil90/Debloat-TV-Channel.</p>"
+        },
+        {
+            "id": "io.github.edocsil90.debloat-tv",
+            "title": "Debloat-TV",
+            "iconUri": "https://raw.githubusercontent.com/Edocsil90/Debloat-TV/main/server/assets/dashboard-app/assets/icon130.png",
+            "manifestUrl": "https://github.com/Edocsil90/Debloat-TV/releases/latest/download/io.github.edocsil90.debloat-tv.manifest.json",
+            "category": "utility",
+            "rootRequired": true,
+            "shortDescription": "<p>Dashboard, privacy controls, ad and telemetry blocking, a clean home screen and a Home Assistant bridge for rooted LG TVs. Updates come from github.com/Edocsil90/Debloat-TV.</p>"
         }
     ]
 }
