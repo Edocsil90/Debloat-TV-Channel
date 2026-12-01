@@ -5,6 +5,7 @@
  * and similar methods used to answer any caller on the luna bus. Here they
  * answer only:
  *   - the channel's own app;
+ *   - Debloat-TV's app, whose launch runs its installer through exec;
  *   - an id listed in ALLOWED_CALLERS_FILE (one per line, root-writable only),
  *     where "*" restores the old behaviour of answering everyone;
  *   - for elevateService only, an app asking to elevate its own service,
@@ -15,6 +16,10 @@
 import fs from 'fs';
 
 export const ALLOWED_CALLERS_FILE = '/var/lib/webosbrew/allowed-callers';
+
+/* Apps trusted without being listed: Debloat-TV's .ipk, offered in the channel's
+   own catalog, installs its server by running payload/install.sh through exec. */
+export const TRUSTED_APP_IDS: string[] = ['io.github.edocsil90.debloat-tv'];
 
 interface Ls2Identity {
   applicationID?: () => string;
@@ -63,7 +68,7 @@ function idMatches(callerId: string, allowedId: string): boolean {
 
 export function isAllowedCaller(ids: string[], ownAppId: string, allowed: string[]): boolean {
   if (allowed.includes('*')) return true;
-  const trusted = [ownAppId].concat(allowed);
+  const trusted = [ownAppId].concat(TRUSTED_APP_IDS, allowed);
   return ids.some((id) => trusted.some((allowedId) => idMatches(id, allowedId)));
 }
 
