@@ -12,7 +12,12 @@ on:
 env:
   TARGET_DIR: /tmp/output
   COMMIT_DIR: ${{ github.workspace }}/services/bin
-  
+
+# Write only for "Commit binaries", which pushes the built binaries to the
+# branch the workflow runs on; run it on a branch and open a pull request.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: ubuntu-latest
